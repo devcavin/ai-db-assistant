@@ -8,13 +8,13 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/gorilla/mux"
 	"github.com/ephy-lab/ai-db-assistant/internal/config"
 	"github.com/ephy-lab/ai-db-assistant/internal/middleware"
 	"github.com/ephy-lab/ai-db-assistant/internal/models"
 	"github.com/ephy-lab/ai-db-assistant/pkg/dbexecutor"
 	"github.com/ephy-lab/ai-db-assistant/pkg/response"
 	"github.com/ephy-lab/ai-db-assistant/pkg/sqlparser"
+	"github.com/gorilla/mux"
 	"gorm.io/gorm"
 )
 
@@ -297,8 +297,6 @@ func (h *DatabaseHandler) ValidateSQL(w http.ResponseWriter, r *http.Request) {
 
 	response.JSON(w, http.StatusOK, resp)
 }
-
-
 
 // GetSchema gets the database schema with table and column information
 func (h *DatabaseHandler) GetSchema(w http.ResponseWriter, r *http.Request) {

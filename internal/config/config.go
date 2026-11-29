@@ -9,7 +9,7 @@ import (
 
 const (
 	minJWTSecretLength = 32
-	placeholderPrefix = "CHANGE_ME"
+	placeholderPrefix  = "CHANGE_ME"
 )
 
 type Config struct {

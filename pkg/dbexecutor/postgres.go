@@ -10,9 +10,9 @@ import (
 
 // PostgreSQLExecutor implements DBExecutor for PostgreSQL
 type PostgreSQLExecutor struct {
-	config     *Config
-	db         *sql.DB
-	validator  *QueryValidator
+	config    *Config
+	db        *sql.DB
+	validator *QueryValidator
 }
 
 // NewPostgreSQLExecutor creates a new PostgreSQL executor
@@ -26,7 +26,7 @@ func NewPostgreSQLExecutor(config *Config) *PostgreSQLExecutor {
 // Connect establishes a connection to PostgreSQL
 func (p *PostgreSQLExecutor) Connect() error {
 	var connStr string
-	
+
 	// Use raw connection string if available (preserves all query parameters like sslmode)
 	if p.config.RawConnectionString != "" {
 		connStr = p.config.RawConnectionString

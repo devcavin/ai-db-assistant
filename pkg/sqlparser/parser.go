@@ -50,7 +50,7 @@ func GetQueryType(query string) QueryType {
 // IsDDLQuery checks if the query is a DDL operation
 func IsDDLQuery(query string) bool {
 	query = strings.TrimSpace(strings.ToUpper(query))
-	
+
 	ddlKeywords := []string{
 		"CREATE", "DROP", "ALTER", "TRUNCATE",
 		"RENAME", "COMMENT",

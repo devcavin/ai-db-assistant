@@ -4,10 +4,10 @@ package router
 import (
 	"net/http"
 
-	"github.com/gorilla/mux"
 	"github.com/ephy-lab/ai-db-assistant/internal/config"
 	"github.com/ephy-lab/ai-db-assistant/internal/handlers"
 	"github.com/ephy-lab/ai-db-assistant/internal/middleware"
+	"github.com/gorilla/mux"
 	"gorm.io/gorm"
 )
 
@@ -54,8 +54,6 @@ func NewRouter(db *gorm.DB, cfg *config.Config) *mux.Router {
 	protected.HandleFunc("/projects/{id}/update-schema", projectHandler.UpdateSchema).Methods("POST", "OPTIONS")
 	protected.HandleFunc("/projects/{id}/get-schema-from-qdrant", projectHandler.GetSchemaFromQdrant).Methods("GET", "OPTIONS")
 	protected.HandleFunc("/projects/{id}/delete-schema", projectHandler.DeleteSchema).Methods("DELETE", "OPTIONS")
-
-
 
 	// Dashboard routes (must come before /projects/{id}/summary to avoid conflict)
 	protected.HandleFunc("/dashboard", dashboardHandler.GetUserDashboard).Methods("GET", "OPTIONS")

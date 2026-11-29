@@ -93,16 +93,16 @@ func (qv *QueryValidator) AddLimitIfNeeded(query string, maxRows int) string {
 
 // ExecuteResult represents the result of a query execution
 type ExecuteResult struct {
-	Success      bool           `json:"success"`
-	QueryType    string         `json:"query_type,omitempty"`
-	Columns      []string       `json:"columns,omitempty"`
+	Success      bool            `json:"success"`
+	QueryType    string          `json:"query_type,omitempty"`
+	Columns      []string        `json:"columns,omitempty"`
 	Rows         [][]interface{} `json:"rows,omitempty"`
-	RowCount     int            `json:"row_count,omitempty"`
-	AffectedRows int64          `json:"affected_rows,omitempty"`
-	Message      string         `json:"message,omitempty"`
-	Error        string         `json:"error,omitempty"`
-	DryRun       bool           `json:"dry_run,omitempty"`
-	Explain      []string       `json:"explain,omitempty"`
+	RowCount     int             `json:"row_count,omitempty"`
+	AffectedRows int64           `json:"affected_rows,omitempty"`
+	Message      string          `json:"message,omitempty"`
+	Error        string          `json:"error,omitempty"`
+	DryRun       bool            `json:"dry_run,omitempty"`
+	Explain      []string        `json:"explain,omitempty"`
 }
 
 // ConnectionInfo represents database connection information
@@ -160,10 +160,10 @@ type DBExecutor interface {
 
 // Config represents database configuration
 type Config struct {
-	Host              string
-	Port              int
-	Database          string
-	User              string
-	Password          string
+	Host                string
+	Port                int
+	Database            string
+	User                string
+	Password            string
 	RawConnectionString string // Original connection string with all parameters
 }

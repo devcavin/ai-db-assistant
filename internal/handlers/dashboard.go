@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/gorilla/mux"
 	"github.com/ephy-lab/ai-db-assistant/internal/middleware"
 	"github.com/ephy-lab/ai-db-assistant/internal/models"
 	"github.com/ephy-lab/ai-db-assistant/pkg/response"
+	"github.com/gorilla/mux"
 	"gorm.io/gorm"
 )
 

@@ -10,11 +10,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/joho/godotenv"
 	"github.com/ephy-lab/ai-db-assistant/internal/config"
 	"github.com/ephy-lab/ai-db-assistant/internal/database"
 	"github.com/ephy-lab/ai-db-assistant/internal/router"
 	"github.com/ephy-lab/ai-db-assistant/pkg/logger"
+	"github.com/joho/godotenv"
 )
 
 func main() {

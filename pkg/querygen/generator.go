@@ -5,7 +5,6 @@ import (
 	"github.com/ephy-lab/ai-db-assistant/pkg/chathelpers"
 )
 
-
 // AIResponse represents the structured response from the AI
 type AIResponse struct {
 	Content string  `json:"content"`
@@ -71,7 +70,7 @@ func handleSelectQueries(msg, dbType string) AIResponse {
 		if tableName == "" {
 			tableName = "your_table_name"
 		}
-		
+
 		if dbType == "postgresql" {
 			query = "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = '" + tableName + "';"
 		} else {

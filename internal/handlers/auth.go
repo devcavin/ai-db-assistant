@@ -7,13 +7,11 @@ import (
 	"github.com/ephy-lab/ai-db-assistant/internal/config"
 	"github.com/ephy-lab/ai-db-assistant/internal/models"
 	"github.com/ephy-lab/ai-db-assistant/pkg/jwt"
+	"github.com/ephy-lab/ai-db-assistant/pkg/logger"
 	"github.com/ephy-lab/ai-db-assistant/pkg/password"
 	"github.com/ephy-lab/ai-db-assistant/pkg/response"
-	"github.com/ephy-lab/ai-db-assistant/pkg/logger"
 	"gorm.io/gorm"
 )
-
-
 
 type AuthHandler struct {
 	db  *gorm.DB
@@ -36,7 +34,7 @@ type LoginRequest struct {
 }
 
 type AuthResponseRegister struct {
-	User  *models.User `json:"user"`
+	User *models.User `json:"user"`
 }
 
 type AuthResponseLogin struct {
@@ -84,9 +82,8 @@ func (h *AuthHandler) Signup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-
 	response.Success(w, http.StatusCreated, "User created successfully", AuthResponseRegister{
-		User:  &user,
+		User: &user,
 	})
 }
 
