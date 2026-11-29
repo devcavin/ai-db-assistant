@@ -1,312 +1,83 @@
 # AI Database Assistant Backend
 
-A modular, scalable Go backend for an AI-powered database assistant platform that allows users to manage database projects, execute queries, and interact with databases through an AI chat interface.
+A Go REST API for an AI-assisted database workflow. Users register their PostgreSQL or MySQL databases as projects, control what each project is allowed to do, chat to get SQL suggestions, and run that SQL against the connected database within the project's permissions.
 
-## 🚀 Features
+## Features
 
-- **User Authentication**: JWT-based authentication with secure password hashing
-- **Project Management**: Create, read, update, and delete database projects (PostgreSQL & MySQL)
-- **Project Permissions**: Fine-grained access control with DDL, Write, Read, and Delete permissions per project
-- **Dashboard Analytics**: View project statistics, query history, and database metadata
-- **Chat Interface**: Project-specific chat history (AI integration ready)
-- **Secure**: Password hashing with bcrypt, JWT tokens, user authorization
-- **Modular Architecture**: Clean separation of concerns with handlers, middleware, and utilities
+- **Authentication**: signup and login with bcrypt password hashing and JWT access tokens.
+- **Projects**: create and manage PostgreSQL and MySQL database projects, scoped to their owner.
+- **Permissions**: per-project DDL, write, read and delete switches.
+- **SQL execution**: validate, dry-run and execute SQL against a connected database, and inspect its schema.
+- **AI chat**: per-project chat history. SQL generation and schema storage are handled by a separate proxy service that is **not** part of this repository.
+- **Dashboard**: project and user statistics, query history.
 
-## 📁 Project Structure
+## Tech stack
 
-```
-ai-db-assistant/
-├── cmd/
-│   └── api/
-│       └── main.go              # Application entry point
-├── internal/
-│   ├── config/
-│   │   └── config.go            # Configuration management
-│   ├── database/
-│   │   └── database.go          # Database connection & migrations
-│   ├── handlers/
-│   │   ├── auth.go              # Auth handlers (signup, login)
-│   │   ├── project.go           # Project CRUD handlers
-│   │   ├── chat.go              # Chat message handlers
-│   │   └── dashboard.go         # Dashboard statistics handlers
-│   ├── middleware/
-│   │   └── middleware.go        # Auth, CORS, logging middleware
-│   ├── models/
-│   │   └── models.go            # Database models
-│   └── router/
-│       └── router.go            # Route definitions
-├── pkg/
-│   ├── jwt/
-│   │   └── jwt.go               # JWT utilities
-│   ├── logger/
-│   │   └── logger.go            # Structured logging
-│   ├── password/
-│   │   └── password.go          # Password hashing utilities
-│   └── response/
-│       └── response.go          # HTTP response utilities
-├── .env.example                 # Environment variables template
-├── docker-compose.yml           # PostgreSQL Docker setup
-├── Makefile                     # Build automation
-└── go.mod                       # Go module dependencies
-```
+Go (version in [`go.mod`](go.mod)), `net/http` with Gorilla Mux, GORM with PostgreSQL for the application's own data, `log/slog` for structured logging, Docker and Docker Compose.
 
-## 🛠️ Tech Stack
+## Quick start
 
-- **Language**: Go 1.21+
-- **Framework**: `net/http` with Gorilla Mux
-- **Database**: PostgreSQL
-- **ORM**: GORM
-- **Authentication**: JWT tokens
-- **Password Hashing**: bcrypt
-- **Logging**: Structured JSON logging with `log/slog`
+You need Docker with Compose. Make is optional but convenient.
 
-## 📋 Prerequisites
-
-- Go 1.21 or higher
-- PostgreSQL 13+ (or use Docker)
-- Make (optional, for using Makefile commands)
-
-## 🚀 Quick Start
-
-### 1. Clone the repository
+**Everything in Docker** (API and Postgres):
 
 ```bash
-git clone https://github.com/ephym-lab/ai-db-assistant.git
+git clone https://github.com/devcavin/ai-db-assistant.git
 cd ai-db-assistant
+cp .env.example .env      # or: make env. Then replace every CHANGE_ME value
+docker compose up --build
+curl http://localhost:8080/health
 ```
 
-### 2. Set up environment variables
+**API on your machine, Postgres in Docker** (faster edit-and-run loop):
 
 ```bash
-cp .env.example .env
+make env                  # then replace every CHANGE_ME value in .env
+make dev                  # starts Postgres, waits until it is healthy, runs the API
 ```
 
-Edit `.env` with your configuration:
+The API refuses to start with missing or invalid configuration; the reason is printed in the terminal, or in `docker compose logs api` when running in Docker. Do not run both modes at once: they use the same port.
 
-```env
-PORT=8080
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/ai_db_assistant?sslmode=disable
-JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
-ENVIRONMENT=development
-```
+## Common commands
 
-### 3. Start PostgreSQL (using Docker)
+Run `make help` for the full list. The ones you will use most:
 
-```bash
-make docker-up
-# or
-docker-compose up -d
-```
+| Command | What it does |
+|---|---|
+| `make env` | Create `.env` from `.env.example` if it does not exist |
+| `make dev` | Start Postgres in Docker, then run the API on your machine |
+| `make db-up` / `make db-down` | Start or stop only Postgres (data is kept) |
+| `make db-psql` | Open a `psql` shell in the Postgres container |
+| `make docker-up` / `make docker-down` | Start or stop the full stack in Docker |
+| `make test` | Run the tests |
+| `make check` | Run the format check, `go vet` and the tests |
 
-### 4. Install dependencies
+## Documentation
 
-```bash
-make deps
-# or
-go mod download
-```
+| Document | Contents |
+|---|---|
+| [docs/configuration.md](docs/configuration.md) | Environment variables, validation rules, startup errors and pitfalls |
+| [docs/docker.md](docs/docker.md) | Docker Compose services, how the image is built, data and troubleshooting |
+| [docs/development.md](docs/development.md) | Local setup, Make targets, tests, project structure, architecture and conventions |
+| [docs/api-endpoints.md](docs/api-endpoints.md) | API endpoint reference |
 
-### 5. Run the application
+## Project status
 
-```bash
-make run
-# or
-go run cmd/api/main.go
-```
+The project is under active development. The per-project permission checks are a guard rail, not a hardened security boundary: review `pkg/sqlparser` and the executors before connecting it to data you care about.
 
-The server will start on `http://localhost:8080`
+## Roadmap
 
-## 📡 API Endpoints
+Carried over from the upstream project and updated to match the current code.
 
-### Authentication
-
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| POST | `/api/auth/signup` | Create new user account | No |
-| POST | `/api/auth/login` | Login and get JWT token | No |
-
-### Projects
-
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| POST | `/api/projects` | Create a new project | Yes |
-| GET | `/api/projects` | Get all user projects | Yes |
-| GET | `/api/projects/:id` | Get specific project | Yes |
-| PUT | `/api/projects/:id` | Update project | Yes |
-| DELETE | `/api/projects/:id` | Delete project | Yes |
-
-### Dashboard
-
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| GET | `/api/projects/:id/summary` | Get project statistics | Yes |
-| GET | `/api/dashboard` | Get user dashboard stats | Yes |
-
-### Chat
-
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| POST | `/api/chat/:project_id` | Send chat message | Yes |
-| GET | `/api/chat/:project_id/history` | Get chat history | Yes |
-
-### Health Check
-
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| GET | `/health` | Health check endpoint | No |
-
-## 📝 API Usage Examples
-
-### Signup
-
-```bash
-curl -X POST http://localhost:8080/api/auth/signup \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "John Doe",
-    "email": "john@example.com",
-    "password": "securepassword123"
-  }'
-```
-
-### Login
-
-```bash
-curl -X POST http://localhost:8080/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "john@example.com",
-    "password": "securepassword123"
-  }'
-```
-
-### Create Project
-
-```bash
-curl -X POST http://localhost:8080/api/projects \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -d '{
-    "name": "My Database",
-    "description": "Production database",
-    "database_type": "postgresql",
-    "connection_string": "postgresql://user:pass@localhost:5432/mydb"
-  }'
-```
-
-### Update Project Permissions
-
-```bash
-curl -X PUT http://localhost:8080/api/projects/1 \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -d '{
-    "allow_ddl": false,
-    "allow_write": false,
-    "allow_delete": false
-  }'
-```
-
-### Get All Projects
-
-```bash
-curl -X GET http://localhost:8080/api/projects \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
-```
-
-## 🏗️ Development
-
-### Run tests
-
-```bash
-make test
-```
-
-### Build the application
-
-```bash
-make build
-```
-
-### Clean build artifacts
-
-```bash
-make clean
-```
-
-## 🔒 Security Features
-
-- **Password Hashing**: Uses bcrypt for secure password storage
-- **JWT Authentication**: Token-based authentication with configurable expiry
-- **Authorization**: Middleware ensures users can only access their own resources
-- **CORS**: Configurable CORS middleware for frontend integration
-- **Input Validation**: Request validation to prevent invalid data
-
-## 📊 Database Schema
-
-### Users Table
-- `id` (Primary Key)
-- `name`
-- `email` (Unique)
-- `password` (Hashed)
-- `created_at`
-- `updated_at`
-
-### Projects Table
-- `id` (Primary Key)
-- `user_id` (Foreign Key)
-- `name`
-- `description`
-- `database_type` (mysql/postgresql)
-- `connection_string`
-- `created_at`
-- `updated_at`
-
-### Permissions Table
-- `id` (Primary Key)
-- `project_id` (Foreign Key, Unique)
-- `allow_ddl` (Boolean - DDL operations)
-- `allow_write` (Boolean - INSERT, UPDATE)
-- `allow_read` (Boolean - SELECT)
-- `allow_delete` (Boolean - DELETE, TRUNCATE)
-- `created_at`
-- `updated_at`
-
-### Queries Table
-- `id` (Primary Key)
-- `project_id` (Foreign Key)
-- `query`
-- `status` (success/error)
-- `result`
-- `error`
-- `created_at`
-
-### Messages Table
-- `id` (Primary Key)
-- `project_id` (Foreign Key)
-- `role` (user/assistant)
-- `content`
-- `created_at`
-
-## 🔮 Future Enhancements
-
-- [ ] OpenAI integration for AI chat responses
-- [ ] Query execution engine for connected databases
+- [ ] AI model integration for chat responses, through the external proxy service
+- [x] Query execution engine for connected databases (PostgreSQL and MySQL executors)
 - [ ] Real-time query monitoring
 - [ ] Rate limiting
 - [ ] API documentation with Swagger
-- [ ] Comprehensive test coverage
-- [ ] Docker support for full application
-- [ ] CI/CD pipeline
+- [ ] Comprehensive test coverage (currently only configuration loading is tested)
+- [x] Docker support for the full application (Dockerfile and Compose)
+- [ ] CI/CD improvements: image build and compose validation, format and lint checks
 
-## 📄 License
+## License
 
-MIT License
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📧 Contact
-
-For questions or support, please open an issue on GitHub.
+MIT, as declared by the upstream project.
