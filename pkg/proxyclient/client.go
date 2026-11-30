@@ -28,10 +28,11 @@ func NewClient(baseURL string) *Client {
 
 // GenerateSQLRequest represents the request to generate SQL
 type GenerateSQLRequest struct {
-	Question string `json:"question"`
-	DBType   string `json:"db_type,omitempty"`
-	DBSchema string `json:"db_schema,omitempty"`
-	ProjectID string `json:"project_id,omitempty"`
+	Question    string          `json:"question"`
+	DBType      string          `json:"db_type,omitempty"`
+	DBSchema    string          `json:"db_schema,omitempty"`
+	ProjectID   string          `json:"project_id,omitempty"`
+	Permissions map[string]bool `json:"permissions,omitempty"`
 }
 
 // GenerateSQLResponse represents the response from SQL generation
@@ -198,12 +199,13 @@ type ErrorResponse struct {
 }
 
 // GenerateSQL calls the /generate-sql endpoint
-func (c *Client) GenerateSQL(question, dbType,projectID, dbSchema string) (*GenerateSQLResponse, error) {
+func (c *Client) GenerateSQL(question, dbType, projectID, dbSchema string, permissions map[string]bool) (*GenerateSQLResponse, error) {
 	req := GenerateSQLRequest{
-		Question: question,
-		DBType:   dbType,
-		DBSchema: dbSchema,
-		ProjectID: projectID,
+		Question:    question,
+		DBType:      dbType,
+		DBSchema:    dbSchema,
+		ProjectID:   projectID,
+		Permissions: permissions,
 	}
 
 	var resp GenerateSQLResponse

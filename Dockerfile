@@ -1,6 +1,4 @@
-FROM golang:1.24-alpine AS builder
-
-RUN apk add --no-cache git ca-certificates
+FROM golang:1.24 AS builder
 
 WORKDIR /app
 
@@ -10,13 +8,13 @@ RUN go mod download -x
 
 # Copy source and build
 COPY . .
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+RUN CGO_ENABLED=1 GOOS=linux GOARCH=amd64 \
     go build -ldflags="-s -w" -o /app/bin/api cmd/api/main.go
 
 # Stage 2: Runtime
-FROM alpine:3.20
+FROM debian:bookworm-slim
 
-RUN apk add --no-cache ca-certificates tzdata
+RUN apt-get update && apt-get install -y ca-certificates tzdata && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
