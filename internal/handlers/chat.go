@@ -90,9 +90,17 @@ func (h *ChatHandler) SendMessage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Build permissions map
+	permissions := map[string]bool{
+		"allow_ddl":    project.Permission.AllowDDL,
+		"allow_write":  project.Permission.AllowWrite,
+		"allow_read":   project.Permission.AllowRead,
+		"allow_delete": project.Permission.AllowDelete,
+	}
+
 	// Generate AI response using proxy client
 	// TODO: Optionally fetch and include database schema
-	proxyResp, err := h.proxyClient.GenerateSQL(req.Content, project.DatabaseType, strconv.FormatUint(projectID, 10), "")
+	proxyResp, err := h.proxyClient.GenerateSQL(req.Content, project.DatabaseType, strconv.FormatUint(projectID, 10), "", permissions)
 	if err != nil {
 		// Save error message
 		aiMessage := models.Message{

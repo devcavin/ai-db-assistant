@@ -188,6 +188,7 @@ func (p *PostgreSQLExecutor) executeSelect(query string) (*ExecuteResult, error)
 		Columns:   columns,
 		Rows:      results,
 		RowCount:  len(results),
+		Message:   fmt.Sprintf("Query returned %d row(s)", len(results)),
 	}, nil
 }
 

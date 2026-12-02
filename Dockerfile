@@ -1,32 +1,26 @@
-# Build stage
-FROM golang:1.24-alpine AS builder
-
-RUN apk add --no-cache ca-certificates
+FROM golang:1.24 AS builder
 
 WORKDIR /app
 
+# Cache dependencies
 COPY go.mod go.sum ./
-RUN go mod download
+RUN go mod download -x
 
+# Copy source and build
 COPY . .
+RUN CGO_ENABLED=1 GOOS=linux GOARCH=amd64 \
+    go build -ldflags="-s -w" -o /app/bin/api cmd/api/main.go
 
-ARG TARGETOS
-ARG TARGETARCH
+# Stage 2: Runtime
+FROM debian:bookworm-slim
 
-RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} \
-    go build -trimpath -ldflags="-s -w" \
-    -o /app/bin/api ./cmd/api
-
-# Runtime stage
-FROM alpine:3.20
-
-RUN apk add --no-cache ca-certificates tzdata \
-    && addgroup -S app \
-    && adduser -S app -G app
+RUN apt-get update && apt-get install -y ca-certificates tzdata && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system app \
+    && useradd --system --gid app --no-create-home app
 
 WORKDIR /app
 
-COPY --from=builder --chown=app:app /app/bin/api ./api
+COPY --from=builder --chown=app:app /app/bin/api .
 
 USER app
 

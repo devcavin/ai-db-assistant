@@ -2,16 +2,20 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 
 	"github.com/ephy-lab/ai-db-assistant/internal/config"
 	"github.com/ephy-lab/ai-db-assistant/internal/models"
 	"github.com/ephy-lab/ai-db-assistant/pkg/jwt"
-	"github.com/ephy-lab/ai-db-assistant/pkg/logger"
 	"github.com/ephy-lab/ai-db-assistant/pkg/password"
 	"github.com/ephy-lab/ai-db-assistant/pkg/response"
+	"github.com/ephy-lab/ai-db-assistant/pkg/logger"
+	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm"
 )
+
+
 
 type AuthHandler struct {
 	db  *gorm.DB
@@ -34,7 +38,7 @@ type LoginRequest struct {
 }
 
 type AuthResponseRegister struct {
-	User *models.User `json:"user"`
+	User  *models.User `json:"user"`
 }
 
 type AuthResponseLogin struct {
@@ -61,6 +65,10 @@ func (h *AuthHandler) Signup(w http.ResponseWriter, r *http.Request) {
 		response.Error(w, http.StatusConflict, "User with this email already exists")
 		return
 	}
+	if err := h.db.Where("name = ?", req.Name).First(&existingUser).Error; err == nil {
+		response.Error(w, http.StatusConflict, "This name is already taken")
+		return
+	}
 
 	// Hash password
 	hashedPassword, err := password.Hash(req.Password)
@@ -77,13 +85,19 @@ func (h *AuthHandler) Signup(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.db.Create(&user).Error; err != nil {
-		logger.Fatal("Failed to create user", "error", err)
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			response.Error(w, http.StatusConflict, "A user with this name or email already exists")
+			return
+		}
+		logger.Error("Failed to create user", "error", err)
 		response.Error(w, http.StatusInternalServerError, "Failed to create user")
 		return
 	}
 
+
 	response.Success(w, http.StatusCreated, "User created successfully", AuthResponseRegister{
-		User: &user,
+		User:  &user,
 	})
 }
 
